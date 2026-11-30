@@ -3,6 +3,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {source,world} from './calibration.js';
 import {footprints,courtyard,segments,doors,stairs} from './building.js';
 import {checkpoints,coordinates} from './network.js';
+import {roomColor} from './room-colors.js';
 export async function createMap(container,onSelect,rooms,onPoint){
  const scene=new T.Scene();scene.background=new T.Color('#edf1f5');
  const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;container.append(renderer.domElement);
@@ -32,7 +33,7 @@ export async function createMap(container,onSelect,rooms,onPoint){
   }
   return canvas;
  }
- for(const room of rooms.filter(r=>['room','entrance','restroom','elevator'].includes(r.category))){const poi=room.category==='restroom'||room.category==='elevator',c=poi?symbol(room):document.createElement('canvas');if(!poi){c.width=160;c.height=64;const ctx=c.getContext('2d');ctx.font='600 36px sans-serif';ctx.textAlign='center';ctx.fillStyle='#263a54';ctx.fillText(room.number||room.id.slice(-1).toUpperCase(),80,43);}const sprite=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));sprite.position.set(...world(room.point,11));sprite.scale.set(poi?19:28,poi?19:11,1);sprite.userData.point=room.point;sprite.userData.category=room.category;(poi?poiLabels:labels).add(sprite);}
+ for(const room of rooms.filter(r=>['room','entrance','restroom','elevator'].includes(r.category))){const poi=room.category==='restroom'||room.category==='elevator',c=poi?symbol(room):document.createElement('canvas');if(!poi){c.width=160;c.height=64;const ctx=c.getContext('2d');if(room.category==='room'){ctx.fillStyle=roomColor(room.number);ctx.beginPath();ctx.roundRect(4,5,152,54,14);ctx.fill();}ctx.font='600 36px sans-serif';ctx.textAlign='center';ctx.fillStyle='#10243f';ctx.fillText(room.number||room.id.slice(-1).toUpperCase(),80,43);}const sprite=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));sprite.position.set(...world(room.point,11));sprite.scale.set(poi?19:28,poi?19:11,1);sprite.userData.point=room.point;sprite.userData.category=room.category;(poi?poiLabels:labels).add(sprite);}
  const texture=await new T.TextureLoader().loadAsync(source.url);texture.colorSpace=T.SRGBColorSpace;
  const plane=new T.Mesh(new T.PlaneGeometry(source.width,source.height),new T.MeshBasicMaterial({map:texture}));plane.rotation.x=-Math.PI/2;plane.position.set(...world([600,460.5],-.1));scene.add(plane);plane.visible=false;
  const hitPlane=new T.Mesh(new T.PlaneGeometry(source.width,source.height),new T.MeshBasicMaterial({visible:false}));hitPlane.rotation.x=-Math.PI/2;hitPlane.position.copy(plane.position);scene.add(hitPlane);

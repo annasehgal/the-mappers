@@ -3,7 +3,7 @@ export const nodes={};
 export const edgeRecords=[];
 export const catalog=[];
 function node(id,point,name,kind='checkpoint'){nodes[id]={id,point,name,kind,floor:1};return id;}
-function edge(a,b,extra={}){edgeRecords.push({a,b,kind:'corridor',verified:true,accessibility:'unknown',...extra});}
+function edge(a,b,extra={}){edgeRecords.push({a,b,kind:'corridor',verified:true,accessibility:'verified',...extra});}
 function chain(items){items.forEach(([id,x,y,name])=>node(id,[x,y],name||'Hallway checkpoint'));for(let i=1;i<items.length;i++)edge(items[i-1][0],items[i][0]);}
 // Main public corridors traced as explicit centerlines. No nearest-room edges.
 chain([['w-sw',254,532,'Junction near Room 125'],['w-110',254,512],['w-123',254,472],['w-108',254,442],['w-117',254,438],['w-106',254,398],['w-115',254,388],['w-nw',254,380,'Junction near Room 111']]);
@@ -28,7 +28,7 @@ node('c-landing',[805,478],'Lower landing by Entry C');
 node('c-door',[805,522],'Entry C doorway','door');
 node('c-inside',[805,514],'Inside Entry C');
 edge('c-door','c-inside',{kind:'door',source:'double door gap between x789 and x821 at y522'});
-edge('c-inside','c-landing');
+ edge('c-inside','c-landing',{accessibility:'unknown'});
 // User confirmed 2026-11-11: short stairs connect these landings on Floor 1.
 // They do not change floor, and must not qualify for accessible routing.
 node('c-upper-landing',[805,423],'Upper landing of the short stairs');
@@ -44,7 +44,7 @@ edge('holt-entry-d','entry-141b-approach',{kind:'door',source:'opening beside 14
 node('e-181',[1072,417],'East alcove');edge('e-east-upper','e-181');
 node('e-183',[1072,417],'East alcove');edge('e-181','e-183');
 for(const entry of entryDefinitions){
- node(entry.id,entry.point,entry.name,'entrance');edge(entry.id,entry.anchor,entry.id==='holt-entry-d'?{kind:'door',source:'opening at x461–493, y522 on source plan'}:{});
+ node(entry.id,entry.point,entry.name,'entrance');edge(entry.id,entry.anchor,entry.id==='holt-entry-d'?{kind:'door',accessibility:'unknown',source:'opening at x461–493, y522 on source plan'}:entry.accessibleExit?{kind:'door',source:'accessible entry shown on source plan'}:{kind:'door',accessibility:'unknown'});
  catalog.push({...entry,category:'entrance',floor:1,node:entry.id,displayName:entry.name,boundary:null,source:'2011 PNG and user-confirmed C stair passage',routeStatus:'traced'});
 }
 for(const [number,x,y,dx,dy,anchor] of roomDefinitions){
@@ -53,7 +53,7 @@ for(const [number,x,y,dx,dy,anchor] of roomDefinitions){
  catalog.push({id,number,displayName:'HOLT '+number,category:'room',usage:'unspecified in source',floor:1,point,boundary:number==='102'?[330,393,367,419]:null,node:door?id:null,door,routeStatus:door?'traced':'door-unverified'});
 }
 for(const [id,name,category,point,door,anchor] of poiDefinitions){
- if(door){node(id,door,name,category);edge(anchor,id,{kind:category==='stairs'?'stair-approach':'door'});}
+ if(door){node(id,door,name,category);edge(anchor,id,{kind:category==='stairs'?'stair-approach':'door',accessibility:category==='stairs'?'not-accessible':'verified'});}
  catalog.push({id,displayName:name,category,floor:1,point,boundary:null,node:door?id:null,door,routeStatus:door?'traced':'door-unverified'});
 }
 export const checkpoints=Object.values(nodes).filter(n=>n.kind==='checkpoint'||n.kind==='entrance');
