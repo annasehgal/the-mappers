@@ -19,6 +19,10 @@ export function directions(path,destination){
   if(Math.abs(angle)<35)continue;
   const turn=Math.abs(angle)>155?'Turn around':angle>0?'Turn right':'Turn left';
   const icon=Math.abs(angle)>155?'↶':angle>0?'↱':'↰';
+  if(path[i]==='e-se'&&path[i+1]==='e-stairs'){
+   steps.push({index:i,icon,text:turn+' into the side hallway by Room 175.'});
+   continue;
+  }
   const nearby=catalog.filter(r=>r.category==='room'&&r.node).map(r=>({room:r,d:Math.hypot(r.door[0]-b[0],r.door[1]-b[1])})).filter(r=>r.d<55).sort((a,b)=>a.d-b.d)[0];
   const landmark=nearby?' by Room '+nearby.room.number:metadata[path[i]].name==='Hallway checkpoint'?' at the upcoming junction':' at '+metadata[path[i]].name.toLowerCase();
   steps.push({index:i,icon,text:turn+landmark+'.'});
@@ -31,6 +35,7 @@ export function directions(path,destination){
  steps.push({index:path.length-1,icon:'✓',text:'You have arrived at '+destination.displayName+'.'+(arrival?' It is'+arrival+'.':'')});
  const firstTurn=steps.find(step=>step.index>0&&/^(Turn|Use)/.test(step.text));
  if(firstTurn)steps[0].text='Continue down the hallway. Ahead, '+firstTurn.text[0].toLowerCase()+firstTurn.text.slice(1);
+ if(path[0]==='holt-entry-a'&&path[1]==='e-se'&&path[2]==='e-175')steps[0].text='Continue straight past the side hallway by Room 175. Stay in this hallway.';
  return steps;
 }
 export function instruction(path,index,destination){

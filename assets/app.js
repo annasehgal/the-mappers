@@ -63,7 +63,7 @@ $('cancel-location').onclick=endPick;$('location-dialog').addEventListener('canc
 $('pick').onclick=()=>{picking=!picking;map.pick(picking);$('pick').setAttribute('aria-pressed',String(picking));$('status').textContent=picking?'Tap near a hallway checkpoint. Confirm the snapped position before continuing.':engine.message;};
 $('start').onchange=()=>{if($('start').value)setStart($('start').value);else{engine.start=null;replan();}};
 $('search').addEventListener('input',search);$('category').onchange=search;
-$('favorite').onclick=()=>{const id=engine.destination?.id;if(!id)return;favorites=favorites.includes(id)?favorites.filter(item=>item!==id):[...favorites,id];try{localStorage.setItem(favoriteKey,JSON.stringify(favorites));}catch{}render();};
+$('favorite').onclick=()=>{const id=engine.destination?.id;if(!id)return;favorites=favorites.includes(id)?favorites.filter(item=>item!==id):[...favorites,id];try{localStorage.setItem(favoriteKey,JSON.stringify(favorites));}catch{}map?.setFavorites(favorites);render();};
 $('go').onclick=()=>{if(engine.phase==='arrived'){audio.stop();spokenStep=null;engine.clear();map.endNavigation();$('search').value='';render();map.fit();return;}if(engine.phase==='running'){const next=directions(engine.path,engine.destination).find(s=>s.index>engine.index);while(next&&engine.phase==='running'&&engine.index<next.index)engine.next();}else{spokenStep=null;engine.begin();}render(true);recenter();};
 $('pause').onclick=()=>{audio.stop();if(engine.phase==='paused')engine.resume();else engine.pause();render();};
 $('restart').onclick=()=>{audio.stop();spokenStep=null;engine.restart();map.endNavigation();render();frame();};
@@ -85,6 +85,7 @@ try{
   if(!cp){map.pending(point);$('status').textContent='No traced corridor checkpoint is close enough. Tap closer to a checkpoint or use the list.';return;}
   const loc=catalog.find(l=>l.id===cp.id);openLocation(loc,'Snapped to a traced corridor checkpoint. Confirm that this matches your approximate position.');
  });
+ map.setFavorites(favorites);
  $('mode').onclick=()=>{$('mode').textContent=map.toggle()?'2D':'3D';if(engine.phase==='running'||engine.phase==='paused')recenter();};
  $('plus').onclick=()=>map.zoom(1.3);$('minus').onclick=()=>map.zoom(1/1.3);$('recenter').onclick=recenter;
  $('fit').onclick=()=>map.fit();$('checkpoints').onclick=()=>{$('checkpoints').setAttribute('aria-pressed',String(map.checkpoints()));};

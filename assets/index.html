@@ -16,7 +16,8 @@
   <label for="category" class="sr">Destination category</label>
   <select id="category"><option value="">All destinations</option><option value="room">Rooms · use unspecified</option><option value="restroom">Restrooms</option><option value="entrance">Entrances & exits</option><option value="stairs">Stairs</option><option value="elevator">Elevator</option><option value="vending">Vending</option><option value="landmark">Hallway landmarks</option></select>
  </header>
- <div id="map" aria-label="Interactive Holt Hall first-floor map"></div>
+ <div id="map" aria-label="Interactive Holt Hall first-floor map" aria-describedby="map-help"></div>
+ <p id="map-help" class="sr">Use the starting location list and destination search to navigate without tapping the map. The next direction and route progress are shown below.</p>
  <nav aria-label="Map controls">
   <button id="mode" aria-label="Switch 2D or 3D">3D</button>
   <button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button>
@@ -37,7 +38,7 @@
    <p id="entry-note">Simulation only. QR codes set an initial point; no live positioning.</p>
    <label class="check"><input id="accessible" type="checkbox"> Verified accessible routes only</label>
    <p id="access-note">Accessible routing is not available yet. Exit symbols are shown as recorded on the floor plan.</p>
-   <div class="legend">Blue: current · Amber: destination · Green: entrance · Cyan ring: exit accessibility symbol · Gray: checkpoint</div>
+   <div class="legend">Blue circle: current location · Amber circle: destination · Star: favorite room · Green ring: entrance · Restroom and elevator pictograms mark facilities · Cyan ring: exit accessibility symbol · Gray ring: checkpoint</div>
    <ol id="instructions"></ol>
    <button id="source">Source plan</button><button id="fit">Entire floor</button><a href="qr.html">QR locations</a>
   </div>

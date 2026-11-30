@@ -56,6 +56,10 @@ writeFileSync(new URL('./ROUTE_AUDIT.md',import.meta.url),lines.join('\n')+'\n')
 writeFileSync(new URL('./route-coverage.csv',import.meta.url),'entry,room,status\n'+results.map(r=>[r.entry,r.room,r.status].join(',')).join('\n')+'\n');
 console.table(summaries);
 assert.ok(results.some(r=>r.grouped),'Straight graph nodes should be grouped into maneuvers');
+for(const [roomId,phrase] of [['room-102','Continue straight past the side hallway by Room 175'],['room-179','side hallway by Room 175']]){
+ const engine=new NavigationEngine();engine.setStart('holt-entry-a');engine.setDestination(roomId);
+ assert.ok(directions(engine.path,engine.destination).some(step=>step.text.includes(phrase)),'Entry A must distinguish the Room 175 opening');
+}
 assert.equal(failures.length,0,failures.join('\n'));
 console.log('PASS: graph integrity, '+entryDefinitions.length+' QR identifiers, '+results.length+' entry/room combinations checked, available-route reversibility, simulation completion, arrival checkmarks and decreasing route length.');
 if(results.some(r=>r.status!=='Available'))console.log('COVERAGE INCOMPLETE: see ROUTE_AUDIT.md and route-coverage.csv.');

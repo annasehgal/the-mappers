@@ -237,3 +237,8 @@ body:is([data-phase="running"],[data-phase="paused"],[data-phase="arrived"]) .au
 #favorites{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 10px}
 #favorites strong{flex:0 0 100%;font-size:12px}
 #favorites button{min-height:36px!important;margin:0!important;background:#fff8e8;color:#805700;border:1px solid #f2deaf}
+/* Keep the navigation card readable over any part of the floor map. */
+body:is([data-phase="running"],[data-phase="paused"],[data-phase="arrived"]) #sheet{left:50%;right:auto;width:min(420px,calc(100% - 24px));transform:translateX(-50%);background:#fffffff2;border-color:#b8c6d5}
+body:is([data-phase="running"],[data-phase="paused"],[data-phase="arrived"]) .instruction{background:#f0f5fc}
+body:is([data-phase="running"],[data-phase="paused"],[data-phase="arrived"]) #checkpoint{display:block;flex:0 0 100%;margin:0;color:#34445b;font-size:12px}
+body:is([data-phase="running"],[data-phase="paused"],[data-phase="arrived"]) .audio-controls button{background:#f1f5fa;color:#203047}
