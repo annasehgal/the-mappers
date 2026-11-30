@@ -1,6 +1,6 @@
 import {catalog,nodes,coordinates,checkpoints,nearestCheckpoint} from './network.js';
 import {NavigationEngine} from './engine.js';
-import {instruction,distanceText} from './navigation.js';
+import {instruction,directions,distanceText} from './navigation.js';
 import {readLocation} from './locations.js';
 import {createAudio} from './audio.js';
 import {createMap} from './renderer.js';
@@ -8,13 +8,14 @@ import {createMap} from './renderer.js';
 const $=id=>document.getElementById(id);
 const engine=new NavigationEngine(),audio=createAudio();
 let map,pending=null,picking=false;
+let spokenStep=null;
 const categories=[['entrance','Entrances'],['landmark','Hallway checkpoints'],['room','Room doorways'],['restroom','Restrooms'],['stairs','Stair approaches'],['elevator','Elevator'],['vending','Vending']];
 for(const [category,label] of categories){
  const group=document.createElement('optgroup');group.label=label;
  for(const loc of catalog.filter(l=>l.category===category&&l.node)){const option=document.createElement('option');option.value=loc.node;option.textContent=loc.displayName;group.append(option);}
  $('start').append(group);
 }
-function replan(){audio.stop();engine.plan();render();}
+function replan(){audio.stop();spokenStep=null;engine.plan();render();}
 function render(announce=false){
  const active=engine.phase==='running'||engine.phase==='paused',arrived=engine.phase==='arrived';
  document.body.dataset.phase=engine.phase;document.body.dataset.start=engine.start||'';document.body.dataset.current=engine.path[engine.index]||engine.start||'';
@@ -22,21 +23,21 @@ function render(announce=false){
  $('title').textContent=arrived?'You’ve arrived':engine.destination?.displayName||'Choose where to begin';
  $('start').value=engine.start||'';$('start').disabled=active;$('search').disabled=active;$('category').disabled=active;$('pick').disabled=active;$('accessible').disabled=active;
  $('go').disabled=!engine.path.length||engine.phase==='paused';
- $('go').textContent=arrived?'✓ Done':engine.phase==='running'?'Next checkpoint':'Start simulation';
+ $('go').textContent=arrived?'✓ Done':engine.phase==='running'?'Next direction':'Start Navigation';
  $('pause').hidden=!active;$('pause').textContent=engine.phase==='paused'?'Resume':'Pause';$('restart').hidden=!active&&!arrived;
  $('replay').disabled=!active&&!arrived;
- const steps=engine.path.slice(0,-1).map((_,i)=>instruction(engine.path,i,engine.destination));
+ const steps=engine.path.length?directions(engine.path,engine.destination):[];
  $('instructions').replaceChildren(...steps.map(d=>{const li=document.createElement('li');li.textContent=d.text;return li;}));
  $('progress').max=Math.max(1,engine.path.length-1);$('progress').value=engine.index;
  $('metrics').textContent=engine.path.length?distanceText(engine.path,engine.index):'';
- if(active||arrived){const d=instruction(engine.path,engine.index,engine.destination);$('direction').textContent=d.icon;$('status').textContent=(engine.phase==='paused'?'Paused. ':'')+d.text;$('checkpoint').textContent=arrived?'Destination reached':'Checkpoint '+(engine.index+1)+' of '+engine.path.length+' · Simulated position';if(announce)audio.speak(d.text);}
+ if(active||arrived){const d=instruction(engine.path,engine.index,engine.destination);$('direction').textContent=d.icon;$('status').textContent=(engine.phase==='paused'?'Paused. ':'')+d.text;$('checkpoint').textContent=arrived?'Destination reached':'Step '+(steps.findIndex(s=>s.index===d.index)+1)+' of '+steps.length+' · Simulated position';if(announce&&spokenStep!==d.index){audio.speak(d.text);spokenStep=d.index;}}
  else{$('direction').textContent='⌖';$('status').textContent=engine.message;$('checkpoint').textContent=engine.start?'Start: '+nodes[engine.start].name:'No starting position selected';}
  map?.show(engine.destination,engine.path.map(id=>coordinates[id]),engine.index,engine.start?coordinates[engine.start]:null,arrived);
 }
 function frame(){if(engine.path.length)map.fitRoute(engine.path.map(id=>coordinates[id]));else map.fit(engine.destination?.point||(engine.start?coordinates[engine.start]:undefined));}
 function setDestination(loc){audio.stop();engine.setDestination(loc.id);$('search').value=loc.displayName;$('results').replaceChildren();render();frame();}
 function setStart(id){audio.stop();engine.setStart(id);render();frame();}
-function recenter(){const id=engine.path[engine.index]||engine.start;if(id)map.follow(coordinates[id],coordinates[engine.path[engine.index+1]]);else map.fit();}
+function recenter(){const id=engine.path[engine.index]||engine.start;if(!id){map.fit();return;}if(engine.phase==='running'||engine.phase==='paused'){const steps=directions(engine.path,engine.destination),next=steps.find(s=>s.index>engine.index);map.followRoute(engine.path.map(n=>coordinates[n]),engine.index,next?.index??engine.path.length-1);}else map.follow(coordinates[id],coordinates[engine.path[engine.index+1]]);}
 function search(){
  const query=$('search').value.trim().toLowerCase().replace(/^holt\s*/,'');
  const category=$('category').value;
@@ -58,10 +59,10 @@ $('cancel-location').onclick=endPick;$('location-dialog').addEventListener('canc
 $('pick').onclick=()=>{picking=!picking;map.pick(picking);$('pick').setAttribute('aria-pressed',String(picking));$('status').textContent=picking?'Tap near a hallway checkpoint. Confirm the snapped position before continuing.':engine.message;};
 $('start').onchange=()=>{if($('start').value)setStart($('start').value);else{engine.start=null;replan();}};
 $('search').addEventListener('input',search);$('category').onchange=search;
-$('go').onclick=()=>{if(engine.phase==='arrived'){audio.stop();engine.clear();$('search').value='';render();frame();return;}if(engine.phase==='running')engine.next();else engine.begin();render(true);recenter();};
+$('go').onclick=()=>{if(engine.phase==='arrived'){audio.stop();spokenStep=null;engine.clear();map.endNavigation();$('search').value='';render();map.fit();return;}if(engine.phase==='running'){const next=directions(engine.path,engine.destination).find(s=>s.index>engine.index);while(next&&engine.phase==='running'&&engine.index<next.index)engine.next();}else{spokenStep=null;engine.begin();}render(true);recenter();};
 $('pause').onclick=()=>{audio.stop();if(engine.phase==='paused')engine.resume();else engine.pause();render();};
-$('restart').onclick=()=>{audio.stop();engine.restart();render();frame();};
-$('reset').onclick=()=>{audio.stop();engine.clear();$('search').value='';$('results').replaceChildren();render();map.fit();};
+$('restart').onclick=()=>{audio.stop();spokenStep=null;engine.restart();map.endNavigation();render();frame();};
+$('reset').onclick=()=>{audio.stop();spokenStep=null;engine.clear();map.endNavigation();$('search').value='';$('results').replaceChildren();render();map.fit();};
 $('accessible').onchange=()=>{engine.accessible=$('accessible').checked;replan();frame();};
 $('expand').onclick=()=>{$('details').hidden=!$('details').hidden;$('expand').setAttribute('aria-expanded',String(!$('details').hidden));};
 $('audio').textContent=audio.available?'Audio on':'Visual only';$('audio').disabled=!audio.available;
@@ -79,7 +80,7 @@ try{
   if(!cp){map.pending(point);$('status').textContent='No traced corridor checkpoint is close enough. Tap closer to a checkpoint or use the list.';return;}
   const loc=catalog.find(l=>l.id===cp.id);openLocation(loc,'Snapped to a traced corridor checkpoint. Confirm that this matches your approximate position.');
  });
- $('mode').onclick=()=>{$('mode').textContent=map.toggle()?'2D':'3D';};
+ $('mode').onclick=()=>{$('mode').textContent=map.toggle()?'2D':'3D';if(engine.phase==='running'||engine.phase==='paused')recenter();};
  $('plus').onclick=()=>map.zoom(1.3);$('minus').onclick=()=>map.zoom(1/1.3);$('recenter').onclick=recenter;
  $('fit').onclick=()=>map.fit();$('checkpoints').onclick=()=>{$('checkpoints').setAttribute('aria-pressed',String(map.checkpoints()));};
  $('source').onclick=()=>{$('source').textContent=map.source()?'Show model':'Source plan';};

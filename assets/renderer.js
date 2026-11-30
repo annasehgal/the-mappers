@@ -26,10 +26,23 @@ export async function createMap(container,onSelect,rooms,onPoint){
  for(const cp of checkpoints){const m=new T.Mesh(new T.RingGeometry(cp.kind==='entrance'?5:2,cp.kind==='entrance'?7:3,20),new T.MeshBasicMaterial({color:cp.kind==='entrance'?0x227467:0x8292a7,side:T.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.set(...world(cp.point,10));(cp.kind==='entrance'?entranceLayer:checkpointLayer).add(m);}
  for(const loc of rooms.filter(l=>l.accessibleExit)){const m=new T.Mesh(new T.RingGeometry(8,9,20),new T.MeshBasicMaterial({color:0x087ea4,side:T.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.set(...world(loc.point,10));entranceLayer.add(m);}
  const pending=new T.Group();scene.add(pending);
- const overlay=new T.Group();scene.add(overlay);let is3D=false,sourceVisible=false,pickMode=false;
+ const overlay=new T.Group();scene.add(overlay);let is3D=false,sourceVisible=false,pickMode=false,navigating=false,checkpointVisible=true,viewGoal=null;
  function mode(){wallMeshes.forEach(m=>{m.scale.y=is3D?1:.12;m.position.y=is3D?4.6:.64;});controls.enableRotate=is3D;controls.touches.ONE=is3D?T.TOUCH.ROTATE:T.TOUCH.PAN;controls.touches.TWO=T.TOUCH.DOLLY_PAN;const t=controls.target.clone();camera.up.set(0,is3D?1:0,is3D?0:-1);camera.position.copy(t).add(new T.Vector3(is3D?450:0,1000,is3D?650:.001));controls.update();}
- function fit(point){controls.target.set(...world(point||[640,425]));camera.zoom=point?2.8:1;camera.updateProjectionMatrix();mode();}
- function follow(point,next){const target=new T.Vector3(...world(point));controls.target.copy(target);camera.zoom=3.4;if(!is3D&&next){camera.up.set(next[0]-point[0],0,next[1]-point[1]).normalize();camera.position.copy(target).add(new T.Vector3(0,1000,0));camera.lookAt(target);}else mode();camera.updateProjectionMatrix();controls.update();}
+ function fit(point){viewGoal=null;controls.target.set(...world(point||[640,425]));camera.zoom=point?2.8:1;camera.updateProjectionMatrix();mode();}
+ function follow(point,next){followRoute([point,...(next?[next]:[])],0,1);}
+ function followRoute(points,index=0,nextTurn=points.length-1){
+  if(!points.length)return;
+  navigating=true;labels.visible=false;checkpointLayer.visible=false;
+  const current=points[Math.min(index,points.length-1)];
+  const turn=points[Math.min(Math.max(index+1,nextTurn),points.length-1)]||current;
+  const dx=turn[0]-current[0],dy=turn[1]-current[1],distance=Math.hypot(dx,dy);
+  const look=Math.min(distance*.42,85),center=distance?[current[0]+dx/distance*look,current[1]+dy/distance*look]:current;
+  const zoom=T.MathUtils.clamp(Math.min((camera.right-camera.left)/(Math.abs(dx)*1.3+120),(camera.top-camera.bottom)/(Math.abs(dy)*1.3+120)),2.6,5.5);
+  const target=new T.Vector3(...world(center));
+  const up=!is3D&&distance>8?new T.Vector3(dx,0,dy).normalize():new T.Vector3(0,is3D?1:0,is3D?0:-1);
+  viewGoal={target,position:target.clone().add(new T.Vector3(is3D?450:0,1000,is3D?650:.001)),up,zoom};
+ }
+ function endNavigation(){navigating=false;viewGoal=null;labels.visible=!sourceVisible;checkpointLayer.visible=checkpointVisible;}
  function resize(){const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return;const scale=Math.max(1000/w,430/h);Object.assign(camera,{left:-w*scale/2,right:w*scale/2,top:h*scale/2,bottom:-h*scale/2});camera.updateProjectionMatrix();renderer.setSize(w,h);}
  new ResizeObserver(resize).observe(container);resize();fit();
  function clear(){while(overlay.children.length){const m=overlay.children[0];overlay.remove(m);m.geometry.dispose();m.material.dispose();}}
@@ -39,9 +52,9 @@ export async function createMap(container,onSelect,rooms,onPoint){
  if(points.length){marker(points[0],0xffffff,6);marker(points[0],0x2267d4,3);const p=points[step];marker(p,0x2267d4,5);if(points[step+1]){const n=points[step+1],angle=Math.atan2(n[0]-p[0],n[1]-p[1]);const shape=new T.Shape([new T.Vector2(0,9),new T.Vector2(-5,-5),new T.Vector2(0,-2),new T.Vector2(5,-5)]);const arrow=new T.Mesh(new T.ShapeGeometry(shape),new T.MeshBasicMaterial({color:0x123f8d,side:T.DoubleSide}));arrow.rotation.set(-Math.PI/2,0,Math.PI+angle);arrow.position.set(...world(p,14));overlay.add(arrow);}}}
  let down,multitouch=false;const pointers=new Set();renderer.domElement.addEventListener('pointerdown',e=>{pointers.add(e.pointerId);if(pointers.size>1)multitouch=true;else{down=[e.clientX,e.clientY];multitouch=false;}});
  renderer.domElement.addEventListener('pointercancel',e=>pointers.delete(e.pointerId));renderer.domElement.addEventListener('pointerup',e=>{pointers.delete(e.pointerId);if(multitouch||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const r=renderer.domElement.getBoundingClientRect(),ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);const hit=ray.intersectObject(hitPlane)[0];if(hit){const point=[hit.point.x+640,hit.point.z+425];if(pickMode){onPoint(point);return;}const cp=checkpoints.filter(cp=>checkpointLayer.visible||cp.kind==='entrance').map(cp=>({cp,d:Math.hypot(point[0]-cp.point[0],point[1]-cp.point[1])})).sort((a,b)=>a.d-b.d)[0];if(cp&&cp.d<8){onSelect(rooms.find(l=>l.id===cp.cp.id));return;}const room=rooms.filter(l=>l.category!=='landmark').map(l=>({l,d:Math.hypot(point[0]-l.point[0],point[1]-l.point[1])})).sort((a,b)=>a.d-b.d)[0];if(room&&room.d<18)onSelect(room.l);}});
- renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera);});
- return {show,fit,follow,fitRoute(points){if(!points.length)return fit();const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);fit([(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2]);camera.zoom=Math.min(3,(camera.right-camera.left)/(Math.max(...xs)-Math.min(...xs)+110),(camera.top-camera.bottom)/(Math.max(...ys)-Math.min(...ys)+110));camera.updateProjectionMatrix();},
+ renderer.setAnimationLoop(()=>{if(viewGoal){const k=.075;controls.target.lerp(viewGoal.target,k);camera.position.lerp(viewGoal.position,k);camera.up.lerp(viewGoal.up,k).normalize();camera.zoom=T.MathUtils.lerp(camera.zoom,viewGoal.zoom,k);camera.updateProjectionMatrix();}controls.update();renderer.render(scene,camera);});
+ return {show,fit,follow,followRoute,endNavigation,fitRoute(points){if(!points.length)return fit();const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);fit([(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2]);camera.zoom=Math.min(3,(camera.right-camera.left)/(Math.max(...xs)-Math.min(...xs)+110),(camera.top-camera.bottom)/(Math.max(...ys)-Math.min(...ys)+110));camera.updateProjectionMatrix();},
  pick(value){pickMode=value;},pending(point){while(pending.children.length){const m=pending.children[0];pending.remove(m);m.geometry.dispose();m.material.dispose();}if(point){const m=new T.Mesh(new T.CylinderGeometry(7,7,1,24),new T.MeshBasicMaterial({color:0xeaa52b}));m.position.set(...world(point,15));pending.add(m);}},
- checkpoints(){checkpointLayer.visible=!checkpointLayer.visible;return checkpointLayer.visible;},
- toggle(){is3D=!is3D;mode();return is3D;},source(){sourceVisible=!sourceVisible;plane.visible=sourceVisible;architecture.visible=!sourceVisible;labels.visible=!sourceVisible;return sourceVisible;},zoom(f){camera.zoom=T.MathUtils.clamp(camera.zoom*f,.4,8);camera.updateProjectionMatrix();}};
+ checkpoints(){checkpointVisible=!checkpointVisible;checkpointLayer.visible=checkpointVisible&&!navigating;return checkpointVisible;},
+ toggle(){is3D=!is3D;mode();if(navigating)viewGoal=null;return is3D;},source(){sourceVisible=!sourceVisible;plane.visible=sourceVisible;architecture.visible=!sourceVisible;labels.visible=!sourceVisible&&!navigating;return sourceVisible;},zoom(f){viewGoal=null;camera.zoom=T.MathUtils.clamp(camera.zoom*f,.4,8);camera.updateProjectionMatrix();}};
 }

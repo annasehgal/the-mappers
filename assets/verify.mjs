@@ -5,7 +5,7 @@ import {entryDefinitions} from './location-data.js';
 import {astar} from './pathfinding.js';
 import {segments} from './building.js';
 import {NavigationEngine} from './engine.js';
-import {instruction,length} from './navigation.js';
+import {instruction,directions,length} from './navigation.js';
 import {readLocation} from './locations.js';
 
 const rooms=catalog.filter(l=>l.category==='room');
@@ -31,6 +31,11 @@ for(const entry of entryDefinitions){
   if(!path.length)continue;
   available++;
   assert.equal(path[0],entry.id);assert.equal(path.at(-1),room.node);
+  const maneuvers=directions(path,room);
+  assert.equal(maneuvers[0].index,0);
+  assert.equal(maneuvers.at(-1).index,path.length-1);
+  assert.ok(maneuvers.every((step,i)=>!i||step.index>maneuvers[i-1].index),'Maneuvers must advance along the route');
+  if(path.length>2)assert.ok(maneuvers.length<path.length,'Straight graph nodes should not become instructions');
   assert.ok(astar(coordinates,routingEdges(),room.node,entry.id).length,'Reverse route missing');
   engine.begin();
   for(let step=0;engine.phase==='running';step++){
