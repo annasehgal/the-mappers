@@ -12,6 +12,15 @@ let spokenStep=null;
 const favoriteKey='holt-favorite-classrooms';
 let favorites=[];try{favorites=JSON.parse(localStorage.getItem(favoriteKey)||'[]').filter(id=>catalog.some(r=>r.id===id&&r.category==='room'));}catch{}
 function renderFavorites(){const box=$('favorites');box.replaceChildren();if(!favorites.length)return;const label=document.createElement('strong');label.textContent='Favorite classrooms';box.append(label);for(const id of favorites){const room=catalog.find(r=>r.id===id);const button=document.createElement('button');button.textContent='★ '+room.displayName;button.onclick=()=>setDestination(room);box.append(button);}}
+function filterAccessibleEntries(){
+ for(const option of $('start').querySelectorAll('option')){
+  if(!option.value)continue;
+  const entry=catalog.find(loc=>loc.node===option.value&&loc.category==='entrance');
+  option.hidden=Boolean(engine.accessible&&entry&&!entry.accessibleExit);
+  option.disabled=option.hidden;
+ }
+ if(engine.accessible&&engine.start&&catalog.some(loc=>loc.node===engine.start&&loc.category==='entrance'&&!loc.accessibleExit))engine.start=null;
+}
 const categories=[['entrance','Entrances'],['landmark','Hallway checkpoints'],['room','Room doorways'],['restroom','Restrooms'],['stairs','Stair approaches'],['elevator','Elevator'],['vending','Vending']];
 for(const [category,label] of categories){
  const group=document.createElement('optgroup');group.label=label;
@@ -45,7 +54,7 @@ function recenter(){const id=engine.path[engine.index]||engine.start;if(!id){map
 function search(){
  const query=$('search').value.trim().toLowerCase().replace(/^holt\s*/,'');
  const category=$('category').value;
- const hits=catalog.filter(l=>(!category||l.category===category)&&(!query||l.displayName.toLowerCase().includes(query)||l.number===query));
+ const hits=catalog.filter(l=>(!engine.accessible||l.category!=='entrance'||l.accessibleExit)&&(!category||l.category===category)&&(!query||l.displayName.toLowerCase().includes(query)||l.number===query));
  $('results').replaceChildren();
  if(!query&&!category)return;
  for(const loc of hits.slice(0,35)){const button=document.createElement('button');button.textContent=loc.displayName;button.onclick=()=>setDestination(loc);$('results').append(button);}
@@ -68,7 +77,7 @@ $('go').onclick=()=>{if(engine.phase==='arrived'){audio.stop();spokenStep=null;e
 $('pause').onclick=()=>{audio.stop();if(engine.phase==='paused')engine.resume();else engine.pause();render();};
 $('restart').onclick=()=>{audio.stop();spokenStep=null;engine.restart();map.endNavigation();render();frame();};
 $('reset').onclick=()=>{audio.stop();spokenStep=null;engine.clear();map.endNavigation();$('search').value='';$('results').replaceChildren();render();map.fit();};
-$('accessible').onchange=()=>{engine.accessible=$('accessible').checked;replan();frame();};
+$('accessible').onchange=()=>{engine.accessible=$('accessible').checked;filterAccessibleEntries();map?.setAccessible(engine.accessible);replan();frame();};
 $('expand').onclick=()=>{$('details').hidden=!$('details').hidden;$('expand').setAttribute('aria-expanded',String(!$('details').hidden));};
 $('audio').textContent=audio.available?'Audio on':'Visual only';$('audio').disabled=!audio.available;
 $('audio').onclick=()=>{$('audio').textContent=audio.toggle()?'Audio on':'Audio off';$('audio').setAttribute('aria-pressed',String(audio.enabled));};
@@ -81,7 +90,7 @@ try{
  const layout=new ResizeObserver(()=>{const main=document.querySelector('main').getBoundingClientRect();const header=document.querySelector('header').getBoundingClientRect();const sheet=$('sheet').getBoundingClientRect();document.querySelector('main').style.setProperty('--map-top',(header.bottom-main.top+8)+'px');document.querySelector('main').style.setProperty('--map-bottom',(main.bottom-sheet.top+8)+'px');});
  layout.observe(document.querySelector('header'));layout.observe($('sheet'));
  map=await createMap($('map'),openLocation,catalog,point=>{
-  const cp=nearestCheckpoint(point);
+  const cp=engine.accessible?checkpoints.filter(cp=>cp.kind!=='entrance'||catalog.find(loc=>loc.id===cp.id)?.accessibleExit).map(cp=>({cp,d:Math.hypot(cp.point[0]-point[0],cp.point[1]-point[1])})).filter(item=>item.d<=35).sort((a,b)=>a.d-b.d)[0]?.cp:nearestCheckpoint(point);
   if(!cp){map.pending(point);$('status').textContent='No traced corridor checkpoint is close enough. Tap closer to a checkpoint or use the list.';return;}
   const loc=catalog.find(l=>l.id===cp.id);openLocation(loc,'Snapped to a traced corridor checkpoint. Confirm that this matches your approximate position.');
  });

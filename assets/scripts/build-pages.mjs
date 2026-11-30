@@ -19,7 +19,7 @@ const output=resolve(option('--out-dir',join(source,'dist')));
 if(output===source||source.startsWith(output+'/'))throw Error('Output must not be the application directory or an ancestor.');
 if(existsSync(output)&&readdirSync(output).length)throw Error('Choose an empty output directory; existing output is never deleted.');
 mkdirSync(output,{recursive:true});
-const files=['index.html','styles.css','mobile.css','app.js','audio.js','building.js','calibration.js','engine.js','location-data.js','locations.js','navigation.js','network.js','pathfinding.js','renderer.js','room-colors.js','qr.html','map-holt-1st floor.png','vendor'];
+const files=['index.html','styles.css','mobile.css','app.js','audio.js','building.js','calibration.js','engine.js','location-data.js','locations.js','navigation.js','network.js','pathfinding.js','renderer.js','room-colors.js','qr.html','map-holt-1st floor.png','room-color-overlay.png','vendor'];
 for(const file of files)cpSync(join(source,file),join(output,file),{recursive:true});
 for(const file of files.filter(file=>file.endsWith('.js'))){
  const code=readFileSync(join(output,file),'utf8');
