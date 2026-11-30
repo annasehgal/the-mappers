@@ -31,8 +31,19 @@ export function directions(path,destination){
  const u=[end[0]-previous[0],end[1]-previous[1]],v=[point[0]-end[0],point[1]-end[1]];
  const side=u[0]*v[1]-u[1]*v[0],relative=Math.abs(side)/(Math.hypot(...u)*Math.hypot(...v)||1);
  const arrival=destination.category==='room'&&relative>.25?(side>0?' on your right':' on your left'):'';
- if(arrival&&steps.at(-1).index<path.length-2)steps.push({index:path.length-2,icon:'↑',text:destination.displayName+' is'+arrival+'.'});
- steps.push({index:path.length-1,icon:'✓',text:'You have arrived at '+destination.displayName+'.'+(arrival?' It is'+arrival+'.':'')});
+ if(arrival){
+  if(steps.at(-1).index<path.length-2)steps.push({index:path.length-2,icon:'↑',text:destination.displayName+' is'+arrival+'.'});
+  else steps.at(-1).text+=' '+destination.displayName+' is'+arrival+'.';
+ }
+ steps.push({index:path.length-1,icon:'✓',text:'You have arrived at '+destination.displayName+'.'});
+ const maneuvers=steps.slice();
+ for(let i=1;i<maneuvers.length-1;i++){
+  const current=maneuvers[i],next=maneuvers[i+1];
+  if(!/^(Turn|Use)/.test(current.text)||next.index-current.index<3||length(path.slice(current.index+1,next.index+1))<80)continue;
+  const cue=next.text.match(/by Room ([\w]+)/);
+  steps.push({index:current.index+1,icon:'↑',text:'Continue straight down the hallway'+(cue?' toward Room '+cue[1]:'')+'.'});
+ }
+ steps.sort((a,b)=>a.index-b.index);
  const firstTurn=steps.find(step=>step.index>0&&/^(Turn|Use)/.test(step.text));
  if(firstTurn)steps[0].text='Continue down the hallway. Ahead, '+firstTurn.text[0].toLowerCase()+firstTurn.text.slice(1);
  if(path[0]==='holt-entry-a'&&path[1]==='e-se'&&path[2]==='e-175')steps[0].text='Continue straight past the side hallway by Room 175. Stay in this hallway.';

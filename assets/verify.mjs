@@ -60,6 +60,10 @@ for(const [roomId,phrase] of [['room-102','Continue straight past the side hallw
  const engine=new NavigationEngine();engine.setStart('holt-entry-a');engine.setDestination(roomId);
  assert.ok(directions(engine.path,engine.destination).some(step=>step.text.includes(phrase)),'Entry A must distinguish the Room 175 opening');
 }
+const longRoute=new NavigationEngine();longRoute.setStart('holt-entry-a');longRoute.setDestination('room-102');
+const longDirections=directions(longRoute.path,longRoute.destination);
+assert.ok(longDirections.some((step,i)=>i>0&&/^Continue straight/.test(step.text)&&/^Turn/.test(longDirections[i-1].text)),'A long hallway after a turn needs a continue instruction');
+assert.equal(longDirections.at(-1).text,'You have arrived at HOLT 102.');
 assert.equal(failures.length,0,failures.join('\n'));
 console.log('PASS: graph integrity, '+entryDefinitions.length+' QR identifiers, '+results.length+' entry/room combinations checked, available-route reversibility, simulation completion, arrival checkmarks and decreasing route length.');
 if(results.some(r=>r.status!=='Available'))console.log('COVERAGE INCOMPLETE: see ROUTE_AUDIT.md and route-coverage.csv.');
