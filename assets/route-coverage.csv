@@ -14,7 +14,7 @@ holt-entry-a,110,Available
 holt-entry-a,112,Available
 holt-entry-a,114,Available
 holt-entry-a,116,Available
-holt-entry-a,118,Door connection missing
+holt-entry-a,118,Available
 holt-entry-a,120,Available
 holt-entry-a,111,Available
 holt-entry-a,113,Available
@@ -33,14 +33,14 @@ holt-entry-a,131,Door connection missing
 holt-entry-a,131A,Door connection missing
 holt-entry-a,131B,Door connection missing
 holt-entry-a,133,Available
-holt-entry-a,135,Door connection missing
-holt-entry-a,137,Door connection missing
-holt-entry-a,139A,Door connection missing
-holt-entry-a,141A,Door connection missing
-holt-entry-a,141B,Door connection missing
-holt-entry-a,141C,Door connection missing
+holt-entry-a,135,Available
+holt-entry-a,137,Available
+holt-entry-a,139A,Available
+holt-entry-a,141A,Available
+holt-entry-a,141B,Available
+holt-entry-a,141C,Available
 holt-entry-a,141,Door connection missing
-holt-entry-a,142,Door connection missing
+holt-entry-a,142,Available
 holt-entry-a,144,Available
 holt-entry-a,146,Available
 holt-entry-a,148,Available
@@ -51,14 +51,14 @@ holt-entry-a,140,Door connection missing
 holt-entry-a,155,Available
 holt-entry-a,157,Available
 holt-entry-a,157A,Door connection missing
-holt-entry-a,159,Door connection missing
+holt-entry-a,159,Available
 holt-entry-a,161,Available
 holt-entry-a,163,Door connection missing
 holt-entry-a,165,Available
 holt-entry-a,165A,Door connection missing
 holt-entry-a,167,Door connection missing
 holt-entry-a,169,Door connection missing
-holt-entry-a,170,Door connection missing
+holt-entry-a,170,Available
 holt-entry-a,170A,Available
 holt-entry-a,170B,Door connection missing
 holt-entry-a,172,Door connection missing
@@ -93,7 +93,7 @@ holt-entry-b,110,Available
 holt-entry-b,112,Available
 holt-entry-b,114,Available
 holt-entry-b,116,Available
-holt-entry-b,118,Door connection missing
+holt-entry-b,118,Available
 holt-entry-b,120,Available
 holt-entry-b,111,Available
 holt-entry-b,113,Available
@@ -112,14 +112,14 @@ holt-entry-b,131,Door connection missing
 holt-entry-b,131A,Door connection missing
 holt-entry-b,131B,Door connection missing
 holt-entry-b,133,Available
-holt-entry-b,135,Door connection missing
-holt-entry-b,137,Door connection missing
-holt-entry-b,139A,Door connection missing
-holt-entry-b,141A,Door connection missing
-holt-entry-b,141B,Door connection missing
-holt-entry-b,141C,Door connection missing
+holt-entry-b,135,Available
+holt-entry-b,137,Available
+holt-entry-b,139A,Available
+holt-entry-b,141A,Available
+holt-entry-b,141B,Available
+holt-entry-b,141C,Available
 holt-entry-b,141,Door connection missing
-holt-entry-b,142,Door connection missing
+holt-entry-b,142,Available
 holt-entry-b,144,Available
 holt-entry-b,146,Available
 holt-entry-b,148,Available
@@ -130,14 +130,14 @@ holt-entry-b,140,Door connection missing
 holt-entry-b,155,Available
 holt-entry-b,157,Available
 holt-entry-b,157A,Door connection missing
-holt-entry-b,159,Door connection missing
+holt-entry-b,159,Available
 holt-entry-b,161,Available
 holt-entry-b,163,Door connection missing
 holt-entry-b,165,Available
 holt-entry-b,165A,Door connection missing
 holt-entry-b,167,Door connection missing
 holt-entry-b,169,Door connection missing
-holt-entry-b,170,Door connection missing
+holt-entry-b,170,Available
 holt-entry-b,170A,Available
 holt-entry-b,170B,Door connection missing
 holt-entry-b,172,Door connection missing
@@ -172,7 +172,7 @@ holt-entry-c,110,Available
 holt-entry-c,112,Available
 holt-entry-c,114,Available
 holt-entry-c,116,Available
-holt-entry-c,118,Door connection missing
+holt-entry-c,118,Available
 holt-entry-c,120,Available
 holt-entry-c,111,Available
 holt-entry-c,113,Available
@@ -191,14 +191,14 @@ holt-entry-c,131,Door connection missing
 holt-entry-c,131A,Door connection missing
 holt-entry-c,131B,Door connection missing
 holt-entry-c,133,Available
-holt-entry-c,135,Door connection missing
-holt-entry-c,137,Door connection missing
-holt-entry-c,139A,Door connection missing
-holt-entry-c,141A,Door connection missing
-holt-entry-c,141B,Door connection missing
-holt-entry-c,141C,Door connection missing
+holt-entry-c,135,Available
+holt-entry-c,137,Available
+holt-entry-c,139A,Available
+holt-entry-c,141A,Available
+holt-entry-c,141B,Available
+holt-entry-c,141C,Available
 holt-entry-c,141,Door connection missing
-holt-entry-c,142,Door connection missing
+holt-entry-c,142,Available
 holt-entry-c,144,Available
 holt-entry-c,146,Available
 holt-entry-c,148,Available
@@ -209,14 +209,14 @@ holt-entry-c,140,Door connection missing
 holt-entry-c,155,Available
 holt-entry-c,157,Available
 holt-entry-c,157A,Door connection missing
-holt-entry-c,159,Door connection missing
+holt-entry-c,159,Available
 holt-entry-c,161,Available
 holt-entry-c,163,Door connection missing
 holt-entry-c,165,Available
 holt-entry-c,165A,Door connection missing
 holt-entry-c,167,Door connection missing
 holt-entry-c,169,Door connection missing
-holt-entry-c,170,Door connection missing
+holt-entry-c,170,Available
 holt-entry-c,170A,Available
 holt-entry-c,170B,Door connection missing
 holt-entry-c,172,Door connection missing
@@ -251,7 +251,7 @@ holt-entry-d,110,Available
 holt-entry-d,112,Available
 holt-entry-d,114,Available
 holt-entry-d,116,Available
-holt-entry-d,118,Door connection missing
+holt-entry-d,118,Available
 holt-entry-d,120,Available
 holt-entry-d,111,Available
 holt-entry-d,113,Available
@@ -270,14 +270,14 @@ holt-entry-d,131,Door connection missing
 holt-entry-d,131A,Door connection missing
 holt-entry-d,131B,Door connection missing
 holt-entry-d,133,Available
-holt-entry-d,135,Door connection missing
-holt-entry-d,137,Door connection missing
-holt-entry-d,139A,Door connection missing
-holt-entry-d,141A,Door connection missing
-holt-entry-d,141B,Door connection missing
-holt-entry-d,141C,Door connection missing
+holt-entry-d,135,Available
+holt-entry-d,137,Available
+holt-entry-d,139A,Available
+holt-entry-d,141A,Available
+holt-entry-d,141B,Available
+holt-entry-d,141C,Available
 holt-entry-d,141,Door connection missing
-holt-entry-d,142,Door connection missing
+holt-entry-d,142,Available
 holt-entry-d,144,Available
 holt-entry-d,146,Available
 holt-entry-d,148,Available
@@ -288,14 +288,14 @@ holt-entry-d,140,Door connection missing
 holt-entry-d,155,Available
 holt-entry-d,157,Available
 holt-entry-d,157A,Door connection missing
-holt-entry-d,159,Door connection missing
+holt-entry-d,159,Available
 holt-entry-d,161,Available
 holt-entry-d,163,Door connection missing
 holt-entry-d,165,Available
 holt-entry-d,165A,Door connection missing
 holt-entry-d,167,Door connection missing
 holt-entry-d,169,Door connection missing
-holt-entry-d,170,Door connection missing
+holt-entry-d,170,Available
 holt-entry-d,170A,Available
 holt-entry-d,170B,Door connection missing
 holt-entry-d,172,Door connection missing
@@ -315,3 +315,82 @@ holt-entry-d,187,Available
 holt-entry-d,187A,Door connection missing
 holt-entry-d,189,Available
 holt-entry-d,189A,Door connection missing
+holt-entry-e,101,Available
+holt-entry-e,101A,Door connection missing
+holt-entry-e,101B,Door connection missing
+holt-entry-e,101C,Door connection missing
+holt-entry-e,101D,Door connection missing
+holt-entry-e,101E,Door connection missing
+holt-entry-e,101F,Door connection missing
+holt-entry-e,102,Available
+holt-entry-e,104,Available
+holt-entry-e,106,Available
+holt-entry-e,108,Available
+holt-entry-e,110,Available
+holt-entry-e,112,Available
+holt-entry-e,114,Available
+holt-entry-e,116,Available
+holt-entry-e,118,Available
+holt-entry-e,120,Available
+holt-entry-e,111,Available
+holt-entry-e,113,Available
+holt-entry-e,115,Available
+holt-entry-e,117,Available
+holt-entry-e,119,Door connection missing
+holt-entry-e,121,Door connection missing
+holt-entry-e,123,Available
+holt-entry-e,125,Available
+holt-entry-e,125A,Door connection missing
+holt-entry-e,127,Door connection missing
+holt-entry-e,129,Available
+holt-entry-e,129A,Door connection missing
+holt-entry-e,129B,Door connection missing
+holt-entry-e,131,Door connection missing
+holt-entry-e,131A,Door connection missing
+holt-entry-e,131B,Door connection missing
+holt-entry-e,133,Available
+holt-entry-e,135,Available
+holt-entry-e,137,Available
+holt-entry-e,139A,Available
+holt-entry-e,141A,Available
+holt-entry-e,141B,Available
+holt-entry-e,141C,Available
+holt-entry-e,141,Door connection missing
+holt-entry-e,142,Available
+holt-entry-e,144,Available
+holt-entry-e,146,Available
+holt-entry-e,148,Available
+holt-entry-e,150,Available
+holt-entry-e,136,Available
+holt-entry-e,138,Available
+holt-entry-e,140,Door connection missing
+holt-entry-e,155,Available
+holt-entry-e,157,Available
+holt-entry-e,157A,Door connection missing
+holt-entry-e,159,Available
+holt-entry-e,161,Available
+holt-entry-e,163,Door connection missing
+holt-entry-e,165,Available
+holt-entry-e,165A,Door connection missing
+holt-entry-e,167,Door connection missing
+holt-entry-e,169,Door connection missing
+holt-entry-e,170,Available
+holt-entry-e,170A,Available
+holt-entry-e,170B,Door connection missing
+holt-entry-e,172,Door connection missing
+holt-entry-e,171,Door connection missing
+holt-entry-e,171A,Door connection missing
+holt-entry-e,173,Available
+holt-entry-e,173A,Door connection missing
+holt-entry-e,175,Available
+holt-entry-e,175A,Door connection missing
+holt-entry-e,177,Door connection missing
+holt-entry-e,179,Available
+holt-entry-e,181,Available
+holt-entry-e,183,Available
+holt-entry-e,185,Available
+holt-entry-e,185A,Door connection missing
+holt-entry-e,187,Available
+holt-entry-e,187A,Door connection missing
+holt-entry-e,189,Available
+holt-entry-e,189A,Door connection missing

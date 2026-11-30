@@ -16,8 +16,8 @@ export async function createMap(container,onSelect,rooms,onPoint){
  doors.forEach(s=>bar(s,.3,2.5,new T.MeshStandardMaterial({color:0x8da4bc})));
  for(const [x,y,a,b] of stairs)for(let i=0;i<7;i++)bar([x,y+(b-y)*i/7,a,y+(b-y)*i/7],.5+i*.6,(b-y)/7-.3,wallMaterial);
  scene.add(new T.HemisphereLight(0xffffff,0xb0bdcd,2));const light=new T.DirectionalLight(0xffffff,2.2);light.position.set(-300,700,-300);light.castShadow=true;light.shadow.mapSize.set(2048,2048);Object.assign(light.shadow.camera,{left:-650,right:650,top:600,bottom:-600,far:1800});light.shadow.bias=-.001;scene.add(light);
- const labels=new T.Group();scene.add(labels);
- for(const room of rooms.filter(r=>['room','entrance','restroom'].includes(r.category))){const c=document.createElement('canvas');c.width=160;c.height=64;const ctx=c.getContext('2d');ctx.font='600 36px sans-serif';ctx.textAlign='center';ctx.fillStyle='#263a54';const text=room.category==='restroom'?(room.id.endsWith('women')?'WC · W':'WC · M'):room.number||room.id.slice(-1).toUpperCase();ctx.fillText(text,80,43);const sprite=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));sprite.position.set(...world(room.point,11));sprite.scale.set(28,11,1);labels.add(sprite);}
+ const labels=new T.Group(),poiLabels=new T.Group();scene.add(labels,poiLabels);
+ for(const room of rooms.filter(r=>['room','entrance','restroom','elevator'].includes(r.category))){const c=document.createElement('canvas');c.width=160;c.height=64;const ctx=c.getContext('2d');const poi=room.category==='restroom'||room.category==='elevator';ctx.font=poi?'600 29px sans-serif':'600 36px sans-serif';ctx.textAlign='center';ctx.fillStyle=poi?'#087ea4':'#263a54';const text=room.category==='restroom'?(room.id.endsWith('women')?'🚻 W':'🚻 M'):room.category==='elevator'?'↕ LIFT':room.number||room.id.slice(-1).toUpperCase();ctx.fillText(text,80,43);const sprite=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));sprite.position.set(...world(room.point,11));sprite.scale.set(poi?36:28,poi?14:11,1);sprite.userData.point=room.point;sprite.userData.category=room.category;(poi?poiLabels:labels).add(sprite);}
  const texture=await new T.TextureLoader().loadAsync(source.url);texture.colorSpace=T.SRGBColorSpace;
  const plane=new T.Mesh(new T.PlaneGeometry(source.width,source.height),new T.MeshBasicMaterial({map:texture}));plane.rotation.x=-Math.PI/2;plane.position.set(...world([600,460.5],-.1));scene.add(plane);plane.visible=false;
  const hitPlane=new T.Mesh(new T.PlaneGeometry(source.width,source.height),new T.MeshBasicMaterial({visible:false}));hitPlane.rotation.x=-Math.PI/2;hitPlane.position.copy(plane.position);scene.add(hitPlane);
@@ -32,9 +32,11 @@ export async function createMap(container,onSelect,rooms,onPoint){
  function follow(point,next){followRoute([point,...(next?[next]:[])],0,1);}
  function followRoute(points,index=0,nextTurn=points.length-1){
   if(!points.length)return;
-  navigating=true;labels.visible=false;checkpointLayer.visible=false;
+  navigating=true;labels.visible=!sourceVisible;checkpointLayer.visible=false;
   const current=points[Math.min(index,points.length-1)];
   const turn=points[Math.min(Math.max(index+1,nextTurn),points.length-1)]||current;
+  const nearby=labels.children.filter(sprite=>sprite.userData.category==='room').map(sprite=>({sprite,d:Math.hypot(sprite.userData.point[0]-turn[0],sprite.userData.point[1]-turn[1])})).sort((a,b)=>a.d-b.d).slice(0,2);
+  labels.children.forEach(sprite=>sprite.visible=nearby.some(item=>item.sprite===sprite&&item.d<75));
   const dx=turn[0]-current[0],dy=turn[1]-current[1],distance=Math.hypot(dx,dy);
   const look=Math.min(distance*.42,85),center=distance?[current[0]+dx/distance*look,current[1]+dy/distance*look]:current;
   const zoom=T.MathUtils.clamp(Math.min((camera.right-camera.left)/(Math.abs(dx)*1.3+120),(camera.top-camera.bottom)/(Math.abs(dy)*1.3+120)),2.6,5.5);
@@ -42,7 +44,7 @@ export async function createMap(container,onSelect,rooms,onPoint){
   const up=!is3D&&distance>8?new T.Vector3(dx,0,dy).normalize():new T.Vector3(0,is3D?1:0,is3D?0:-1);
   viewGoal={target,position:target.clone().add(new T.Vector3(is3D?450:0,1000,is3D?650:.001)),up,zoom};
  }
- function endNavigation(){navigating=false;viewGoal=null;labels.visible=!sourceVisible;checkpointLayer.visible=checkpointVisible;}
+ function endNavigation(){navigating=false;viewGoal=null;labels.visible=!sourceVisible;labels.children.forEach(sprite=>sprite.visible=true);checkpointLayer.visible=checkpointVisible;}
  function resize(){const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return;const scale=Math.max(1000/w,430/h);Object.assign(camera,{left:-w*scale/2,right:w*scale/2,top:h*scale/2,bottom:-h*scale/2});camera.updateProjectionMatrix();renderer.setSize(w,h);}
  new ResizeObserver(resize).observe(container);resize();fit();
  function clear(){while(overlay.children.length){const m=overlay.children[0];overlay.remove(m);m.geometry.dispose();m.material.dispose();}}
@@ -56,5 +58,5 @@ export async function createMap(container,onSelect,rooms,onPoint){
  return {show,fit,follow,followRoute,endNavigation,fitRoute(points){if(!points.length)return fit();const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);fit([(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2]);camera.zoom=Math.min(3,(camera.right-camera.left)/(Math.max(...xs)-Math.min(...xs)+110),(camera.top-camera.bottom)/(Math.max(...ys)-Math.min(...ys)+110));camera.updateProjectionMatrix();},
  pick(value){pickMode=value;},pending(point){while(pending.children.length){const m=pending.children[0];pending.remove(m);m.geometry.dispose();m.material.dispose();}if(point){const m=new T.Mesh(new T.CylinderGeometry(7,7,1,24),new T.MeshBasicMaterial({color:0xeaa52b}));m.position.set(...world(point,15));pending.add(m);}},
  checkpoints(){checkpointVisible=!checkpointVisible;checkpointLayer.visible=checkpointVisible&&!navigating;return checkpointVisible;},
- toggle(){is3D=!is3D;mode();if(navigating)viewGoal=null;return is3D;},source(){sourceVisible=!sourceVisible;plane.visible=sourceVisible;architecture.visible=!sourceVisible;labels.visible=!sourceVisible&&!navigating;return sourceVisible;},zoom(f){viewGoal=null;camera.zoom=T.MathUtils.clamp(camera.zoom*f,.4,8);camera.updateProjectionMatrix();}};
+ toggle(){is3D=!is3D;mode();if(navigating)viewGoal=null;return is3D;},source(){sourceVisible=!sourceVisible;plane.visible=sourceVisible;architecture.visible=!sourceVisible;labels.visible=!sourceVisible&&!navigating;poiLabels.visible=!sourceVisible;return sourceVisible;},zoom(f){viewGoal=null;camera.zoom=T.MathUtils.clamp(camera.zoom*f,.4,8);camera.updateProjectionMatrix();}};
 }

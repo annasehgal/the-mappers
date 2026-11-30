@@ -38,11 +38,13 @@ node('m-157',[712,463],'Outside Room 157');edge('m-se','m-157');
 node('m-142',[712,385],'Outside Room 142');edge('m-east','m-142');
 node('m-169',[621,315],'Outside Room 169');edge('m-165','m-169');
 node('m-elevator',[805,351],'Elevator landing');edge('m-elevator-hall','m-elevator');
+node('entry-141b-approach',[520,532],'Room 141B doorway approach');
+edge('holt-entry-d','entry-141b-approach',{kind:'door',source:'opening beside 141B on source plan'});
 // Side rooms 181 and 183 open through the shared east-side alcove.
 node('e-181',[1072,417],'East alcove');edge('e-east-upper','e-181');
 node('e-183',[1072,417],'East alcove');edge('e-181','e-183');
 for(const entry of entryDefinitions){
- node(entry.id,entry.point,entry.name,'entrance');edge(entry.id,entry.anchor);
+ node(entry.id,entry.point,entry.name,'entrance');edge(entry.id,entry.anchor,entry.id==='holt-entry-d'?{kind:'door',source:'opening at x461–493, y522 on source plan'}:{});
  catalog.push({...entry,category:'entrance',floor:1,node:entry.id,displayName:entry.name,boundary:null,source:'2011 PNG and user-confirmed C stair passage',routeStatus:'traced'});
 }
 for(const [number,x,y,dx,dy,anchor] of roomDefinitions){

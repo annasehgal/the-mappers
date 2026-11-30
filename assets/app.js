@@ -9,6 +9,9 @@ const $=id=>document.getElementById(id);
 const engine=new NavigationEngine(),audio=createAudio();
 let map,pending=null,picking=false;
 let spokenStep=null;
+const favoriteKey='holt-favorite-classrooms';
+let favorites=[];try{favorites=JSON.parse(localStorage.getItem(favoriteKey)||'[]').filter(id=>catalog.some(r=>r.id===id&&r.category==='room'));}catch{}
+function renderFavorites(){const box=$('favorites');box.replaceChildren();if(!favorites.length)return;const label=document.createElement('strong');label.textContent='Favorite classrooms';box.append(label);for(const id of favorites){const room=catalog.find(r=>r.id===id);const button=document.createElement('button');button.textContent='★ '+room.displayName;button.onclick=()=>setDestination(room);box.append(button);}}
 const categories=[['entrance','Entrances'],['landmark','Hallway checkpoints'],['room','Room doorways'],['restroom','Restrooms'],['stairs','Stair approaches'],['elevator','Elevator'],['vending','Vending']];
 for(const [category,label] of categories){
  const group=document.createElement('optgroup');group.label=label;
@@ -21,6 +24,7 @@ function render(announce=false){
  document.body.dataset.phase=engine.phase;document.body.dataset.start=engine.start||'';document.body.dataset.current=engine.path[engine.index]||engine.start||'';
  document.body.dataset.destination=engine.destination?.id||'none';
  $('title').textContent=arrived?'You’ve arrived':engine.destination?.displayName||'Choose where to begin';
+ const save=$('favorite'),favoritable=engine.destination?.category==='room';save.hidden=!favoritable||active||arrived;if(favoritable){const saved=favorites.includes(engine.destination.id);save.textContent=saved?'★':'☆';save.setAttribute('aria-pressed',String(saved));save.setAttribute('aria-label',(saved?'Remove ':'Save ')+engine.destination.displayName+(saved?' from favorites':' as favorite'));}renderFavorites();
  $('start').value=engine.start||'';$('start').disabled=active;$('search').disabled=active;$('category').disabled=active;$('pick').disabled=active;$('accessible').disabled=active;
  $('go').disabled=!engine.path.length||engine.phase==='paused';
  $('go').textContent=arrived?'✓ Done':engine.phase==='running'?'Next direction':'Start Navigation';
@@ -59,6 +63,7 @@ $('cancel-location').onclick=endPick;$('location-dialog').addEventListener('canc
 $('pick').onclick=()=>{picking=!picking;map.pick(picking);$('pick').setAttribute('aria-pressed',String(picking));$('status').textContent=picking?'Tap near a hallway checkpoint. Confirm the snapped position before continuing.':engine.message;};
 $('start').onchange=()=>{if($('start').value)setStart($('start').value);else{engine.start=null;replan();}};
 $('search').addEventListener('input',search);$('category').onchange=search;
+$('favorite').onclick=()=>{const id=engine.destination?.id;if(!id)return;favorites=favorites.includes(id)?favorites.filter(item=>item!==id):[...favorites,id];try{localStorage.setItem(favoriteKey,JSON.stringify(favorites));}catch{}render();};
 $('go').onclick=()=>{if(engine.phase==='arrived'){audio.stop();spokenStep=null;engine.clear();map.endNavigation();$('search').value='';render();map.fit();return;}if(engine.phase==='running'){const next=directions(engine.path,engine.destination).find(s=>s.index>engine.index);while(next&&engine.phase==='running'&&engine.index<next.index)engine.next();}else{spokenStep=null;engine.begin();}render(true);recenter();};
 $('pause').onclick=()=>{audio.stop();if(engine.phase==='paused')engine.resume();else engine.pause();render();};
 $('restart').onclick=()=>{audio.stop();spokenStep=null;engine.restart();map.endNavigation();render();frame();};

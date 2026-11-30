@@ -1,4 +1,4 @@
-import {coordinates as nodes,nodes as metadata,edgeRecords} from './network.js';
+import {coordinates as nodes,nodes as metadata,edgeRecords,catalog} from './network.js';
 export const metricCalibration={metresPerPixel:null,walkingSpeedMetresPerSecond:1.2};
 export function length(path,from=0){return path.slice(from+1).reduce((sum,id,i)=>{const a=nodes[path[from+i]],b=nodes[id];return sum+Math.hypot(b[0]-a[0],b[1]-a[1]);},0);}
 export function distanceText(path,from=0){const pixels=length(path,from),scale=metricCalibration.metresPerPixel;return scale?Math.round(pixels*scale)+' m · about '+Math.max(1,Math.ceil(pixels*scale/metricCalibration.walkingSpeedMetresPerSecond/60))+' min':Math.round(pixels)+' plan units · physical scale uncalibrated';}
@@ -19,9 +19,18 @@ export function directions(path,destination){
   if(Math.abs(angle)<35)continue;
   const turn=Math.abs(angle)>155?'Turn around':angle>0?'Turn right':'Turn left';
   const icon=Math.abs(angle)>155?'↶':angle>0?'↱':'↰';
-  steps.push({index:i,icon,text:turn+' at the next intersection.'});
+  const nearby=catalog.filter(r=>r.category==='room'&&r.node).map(r=>({room:r,d:Math.hypot(r.door[0]-b[0],r.door[1]-b[1])})).filter(r=>r.d<55).sort((a,b)=>a.d-b.d)[0];
+  const landmark=nearby?' by Room '+nearby.room.number:metadata[path[i]].name==='Hallway checkpoint'?' at the upcoming junction':' at '+metadata[path[i]].name.toLowerCase();
+  steps.push({index:i,icon,text:turn+landmark+'.'});
  }
- steps.push({index:path.length-1,icon:'✓',text:'You have arrived at '+destination.displayName+'.'});
+ const end=nodes[path.at(-1)],previous=nodes[path.at(-2)],point=destination.point;
+ const u=[end[0]-previous[0],end[1]-previous[1]],v=[point[0]-end[0],point[1]-end[1]];
+ const side=u[0]*v[1]-u[1]*v[0],relative=Math.abs(side)/(Math.hypot(...u)*Math.hypot(...v)||1);
+ const arrival=destination.category==='room'&&relative>.25?(side>0?' on your right':' on your left'):'';
+ if(arrival&&steps.at(-1).index<path.length-2)steps.push({index:path.length-2,icon:'↑',text:destination.displayName+' is'+arrival+'.'});
+ steps.push({index:path.length-1,icon:'✓',text:'You have arrived at '+destination.displayName+'.'+(arrival?' It is'+arrival+'.':'')});
+ const firstTurn=steps.find(step=>step.index>0&&/^(Turn|Use)/.test(step.text));
+ if(firstTurn)steps[0].text='Continue down the hallway. Ahead, '+firstTurn.text[0].toLowerCase()+firstTurn.text.slice(1);
  return steps;
 }
 export function instruction(path,index,destination){

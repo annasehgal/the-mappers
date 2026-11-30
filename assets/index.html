@@ -25,7 +25,7 @@
  </nav>
  <section id="sheet">
   <button id="expand" aria-expanded="false" aria-label="Expand navigation settings">Route options</button>
-  <div class="sheet-heading"><h1 id="title">Choose where to begin</h1><span class="demo-badge">Simulation</span></div>
+  <div class="sheet-heading"><h1 id="title">Choose where to begin</h1><button id="favorite" hidden aria-pressed="false" aria-label="Save classroom as favorite">☆</button><span class="demo-badge">Simulation</span></div>
   <div class="instruction"><span id="direction" aria-hidden="true">⌖</span><p id="status" role="status">Loading floor map…</p></div>
   <p id="checkpoint">No starting position selected</p>
   <progress id="progress" value="0" max="1" aria-label="Simulated route progress"></progress>
@@ -33,6 +33,7 @@
   <label for="start">Current starting location</label>
   <div class="start-row"><select id="start"><option value="">Choose a starting location</option></select><button id="pick" aria-pressed="false">Tap map</button></div>
   <div id="details" hidden>
+   <div id="favorites" aria-label="Favorite classrooms"></div>
    <p id="entry-note">Simulation only. QR codes set an initial point; no live positioning.</p>
    <label class="check"><input id="accessible" type="checkbox"> Verified accessible routes only</label>
    <p id="access-note">Accessible routing is not available yet. Exit symbols are shown as recorded on the floor plan.</p>

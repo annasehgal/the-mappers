@@ -12,7 +12,7 @@ if base.scheme not in ("http", "https") or not base.netloc:
     raise SystemExit("Supply a reachable http(s) app URL.")
 entries = [
     ("a", "holt-entry-a"), ("b", "holt-entry-b"),
-    ("c", "holt-entry-c"), ("d", "holt-entry-d"),
+    ("c", "holt-entry-c"), ("d", "holt-entry-d"), ("e", "holt-entry-e"),
 ]
 for letter, identifier in entries:
     url = urlunsplit((base.scheme, base.netloc, base.path or "/", urlencode({

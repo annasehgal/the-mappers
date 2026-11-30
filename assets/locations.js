@@ -1,6 +1,6 @@
 import {entryDefinitions} from './location-data.js';
 export const locations=Object.fromEntries(entryDefinitions.map(e=>[e.id,{node:e.id,label:e.name}]));
-const aliases={'holt-f1-entry-125':'holt-entry-d'};
+const aliases={'holt-f1-entry-125':'holt-entry-e'};
 export function readLocation(search){
  const p=new URLSearchParams(search),raw=p.get('location'),id=aliases[raw]||raw;
  if(!id)return {location:null,error:null};

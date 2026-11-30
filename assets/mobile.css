@@ -205,3 +205,35 @@ body[data-destination="none"] #metrics,body[data-destination="none"] progress { 
   #sheet h1 { font-size:21px; } .sheet-heading { margin-bottom:10px; }
 }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
+/* Keep the route on the map during simulation. The sheet becomes a small overlay. */
+body[data-phase="running"] main,body[data-phase="paused"] main,body[data-phase="arrived"] main{max-width:none;background:#edf1f5}
+body[data-phase="running"] #map,body[data-phase="paused"] #map,body[data-phase="arrived"] #map{inset:0}
+body[data-phase="running"] header,body[data-phase="paused"] header,body[data-phase="arrived"] header{display:none}
+body[data-phase="running"] nav,body[data-phase="paused"] nav,body[data-phase="arrived"] nav{top:calc(env(safe-area-inset-top) + 12px);right:12px}
+body[data-phase="running"] nav button:not(#recenter),body[data-phase="paused"] nav button:not(#recenter),body[data-phase="arrived"] nav button:not(#recenter){display:none}
+body[data-phase="running"] #sheet,body[data-phase="paused"] #sheet,body[data-phase="arrived"] #sheet{bottom:calc(env(safe-area-inset-bottom) + 12px);left:12px;right:12px;width:auto;max-height:calc(100dvh - 90px);padding:12px;background:#ffffffbc;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid #ffffffb8;border-radius:18px;box-shadow:0 8px 30px #172b4630}
+body[data-phase="running"] #sheet h1,body[data-phase="paused"] #sheet h1,body[data-phase="arrived"] #sheet h1{font-size:16px;margin:0 0 8px}
+body[data-phase="running"] .demo-badge,body[data-phase="paused"] .demo-badge,body[data-phase="arrived"] .demo-badge{display:none}
+body[data-phase="running"] #checkpoint,body[data-phase="paused"] #checkpoint,body[data-phase="arrived"] #checkpoint{display:none}
+body[data-phase="running"] #metrics,body[data-phase="paused"] #metrics,body[data-phase="arrived"] #metrics{margin:5px 0;font-size:10px}
+body[data-phase="running"] .instruction,body[data-phase="paused"] .instruction,body[data-phase="arrived"] .instruction{background:#ffffffa8;border:0;padding:8px}
+body[data-phase="running"] #expand,body[data-phase="paused"] #expand,body[data-phase="arrived"] #expand{position:absolute;right:10px;top:7px;width:36px;height:32px;font-size:0;color:#263a54}
+body[data-phase="running"] #expand::after,body[data-phase="paused"] #expand::after,body[data-phase="arrived"] #expand::after{content:'⋯';font-size:22px}
+body[data-phase="running"] .audio-controls,body[data-phase="paused"] .audio-controls,body[data-phase="arrived"] .audio-controls{display:inline-flex;background:transparent;margin:5px 0 0;padding:0;gap:3px}
+body[data-phase="running"] .audio-controls button,body[data-phase="paused"] .audio-controls button,body[data-phase="arrived"] .audio-controls button{min-height:34px;flex:none;padding:5px 8px;background:#ffffffb5}
+body[data-phase="running"] #pause,body[data-phase="running"] #restart,body[data-phase="arrived"] #restart{display:none}
+body[data-phase="running"] #sheet:has(#details:not([hidden])) #pause,body[data-phase="running"] #sheet:has(#details:not([hidden])) #restart,body[data-phase="arrived"] #sheet:has(#details:not([hidden])) #restart{display:inline-block}
+body[data-phase="running"] #go,body[data-phase="paused"] #go,body[data-phase="arrived"] #go{display:inline-block;width:auto;min-height:38px;padding:7px 14px;margin:5px 4px 0 0;font-size:12px}
+body[data-phase="running"] #reset,body[data-phase="paused"] #reset,body[data-phase="arrived"] #reset{display:inline-block;width:auto;min-height:38px;padding:7px 9px;margin:5px 0 0;font-size:12px}
+body[data-phase="running"] #details,body[data-phase="paused"] #details,body[data-phase="arrived"] #details{background:#ffffffbd;border-radius:12px;padding:10px;margin:8px 0}
+body:is([data-phase="running"],[data-phase="paused"],[data-phase="arrived"]) #sheet{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px}
+body:is([data-phase="running"],[data-phase="paused"],[data-phase="arrived"]) #sheet>.sheet-heading,body:is([data-phase="running"],[data-phase="paused"],[data-phase="arrived"]) #sheet>.instruction,body:is([data-phase="running"],[data-phase="paused"],[data-phase="arrived"]) #sheet>progress,body:is([data-phase="running"],[data-phase="paused"],[data-phase="arrived"]) #sheet>#details{flex:0 0 100%;margin:0}
+body:is([data-phase="running"],[data-phase="paused"],[data-phase="arrived"]) #sheet>.sheet-heading{padding-right:38px}
+body:is([data-phase="running"],[data-phase="paused"],[data-phase="arrived"]) #expand::before{display:none}
+body:is([data-phase="running"],[data-phase="paused"],[data-phase="arrived"]) #metrics{display:none}
+body:is([data-phase="running"],[data-phase="paused"],[data-phase="arrived"]) .audio-controls{flex:1 1 auto}
+.sheet-heading #favorite{flex:none;width:38px;min-height:38px;padding:0;border:0;background:#fff3d2;color:#9a6400;font-size:24px;line-height:1}
+#favorites:empty{display:none}
+#favorites{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 10px}
+#favorites strong{flex:0 0 100%;font-size:12px}
+#favorites button{min-height:36px!important;margin:0!important;background:#fff8e8;color:#805700;border:1px solid #f2deaf}
