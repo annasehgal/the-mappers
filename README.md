@@ -2,6 +2,8 @@
 
 A mobile-first indoor navigation prototype for the first floor of Holt Hall at California State University, Chico. It uses the supplied architectural floor plan to create an interactive 2D and 3D map.
 
+Youtube demo: https://youtu.be/T1lyzFKPcVU?si=rt2TPLe_2tP0HHfB
+
 ## Features
 
 - Search first-floor rooms and points of interest.
@@ -20,8 +22,6 @@ From the repository root:
 cd assets
 python3 -m http.server 8002 --bind 127.0.0.1
 ```
-Youtube demo: https://youtu.be/T1lyzFKPcVU?si=rt2TPLe_2tP0HHfB
-
 Open `http://localhost:8002/` in a browser. Stop the server with Ctrl-C. Three.js and OrbitControls are included locally; no paid API or backend is required.
 
 ## GitHub Pages
